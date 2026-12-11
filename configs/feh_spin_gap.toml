@@ -1,0 +1,48 @@
+# Spin-state ordering of FeH: X 4Delta (experimental ground state) vs 6Delta.
+# ROHF-UCCSD(T) in x2c-TZVPall puts the sextet 0.056 eV BELOW the quartet (wrong).
+# Does the active-space quantum correction / NEVPT2 restore the correct ordering?
+name = "feh_spin_gap_tzvp"
+basis = "x2c-tzvpall"
+relativistic = "x2c"
+frozen_core = "Ar"
+max_memory_mb = 30000
+r_grid = [1.50, 1.563, 1.63, 1.70, 1.78]
+states = { quartet = 3, sextet = 5 }
+vertical_r = 1.563
+dft_functionals = ["PBE", "R2SCAN", "B3LYP", "PBE0", "TPSSH"]
+
+[active_space]
+aolabels = ["Fe 3d", "Fe 4d", "Fe 4s", "Fe 4p", "H 1s"]
+minao = "cc-pvtz-dk"
+threshold = 0.2
+
+[sqd_ucj]
+enabled = true
+topology = "all-to-all"
+n_reps = 0
+shots = 1000000
+samples_per_batch = 10000
+num_batches = 4
+max_iterations = 10
+seed = 7
+
+[skqd]
+enabled = true
+backend = "exact"
+dt = 1.0
+n_states = 16
+shots = 200000
+samples_per_batch = 30000
+num_batches = 4
+max_iterations = 10
+seed = 7
+
+[dmrg]
+enabled = false
+
+[resources]
+enabled = false
+
+[nevpt2]
+enabled = true
+casscf = true

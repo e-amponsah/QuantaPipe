@@ -1,0 +1,30 @@
+{
+  "r": 2.4,
+  "backend": "fake_fez",
+  "n_reps": 2,
+  "basis": "x2c-svpall",
+  "chunks": 80,
+  "sampling_cpu_seconds": 962132.4746015072,
+  "qubits": 24,
+  "fci_dim": 203280,
+  "shots": 20000,
+  "circuit": {
+    "qubits": 156,
+    "two_qubit_gates": 2320,
+    "depth": 2202,
+    "two_qubit_depth": 766,
+    "circuit_sha256": "e29706abf0d74b4f694a9fb905e3282fa8fe91df596ce0252a70c971c47c4105"
+  },
+  "valid_shot_fraction": 0.04595,
+  "err_mEh": {
+    "ccsd_t": 0.16442111882497557,
+    "sqd_noiseless": 36.987546485306666,
+    "sqd_fez_noise": 3.4820700377622416
+  },
+  "subspace": {
+    "noiseless": 54,
+    "fez_noise": 46222,
+    "noiseless_fraction": 0.0002656434474616293,
+    "fez_noise_fraction": 0.22738095238095238
+  }
+}

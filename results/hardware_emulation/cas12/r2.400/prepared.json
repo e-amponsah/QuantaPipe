@@ -1,0 +1,14 @@
+{
+  "r": 2.4,
+  "space": "12o",
+  "basis": "x2c-svpall",
+  "n_reps": 2,
+  "seed": 5,
+  "circuit": {
+    "qubits": 156,
+    "two_qubit_gates": 2320,
+    "depth": 2202,
+    "two_qubit_depth": 766,
+    "circuit_sha256": "e29706abf0d74b4f694a9fb905e3282fa8fe91df596ce0252a70c971c47c4105"
+  }
+}

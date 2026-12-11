@@ -1,0 +1,68 @@
+{
+  "name": "feh_local",
+  "basis": "x2c-svpall",
+  "relativistic": "x2c",
+  "frozen_core": "Ar",
+  "max_memory_mb": 8000,
+  "r_grid": [
+    1.35,
+    1.45,
+    1.5,
+    1.55,
+    1.6,
+    1.65,
+    1.7,
+    1.8,
+    1.95,
+    2.2,
+    2.6,
+    3.2
+  ],
+  "dft_functionals": [
+    "PBE",
+    "BP86",
+    "TPSS",
+    "R2SCAN",
+    "B3LYP",
+    "PBE0",
+    "TPSSH",
+    "M06L"
+  ],
+  "active_space": {
+    "aolabels": [
+      "Fe 3d",
+      "Fe 4d",
+      "Fe 4s",
+      "H 1s"
+    ],
+    "minao": "cc-pvtz-dk",
+    "threshold": 0.2
+  },
+  "sqd_ucj": {
+    "enabled": true,
+    "topology": "all-to-all",
+    "n_reps": 0,
+    "shots": 1000000,
+    "samples_per_batch": 5000,
+    "num_batches": 4,
+    "max_iterations": 10,
+    "seed": 7
+  },
+  "skqd": {
+    "enabled": true,
+    "backend": "exact",
+    "dt": 1.0,
+    "n_states": 16,
+    "shots": 150000,
+    "samples_per_batch": 20000,
+    "num_batches": 3,
+    "max_iterations": 8,
+    "seed": 7
+  },
+  "dmrg": {
+    "enabled": false
+  },
+  "resources": {
+    "enabled": true
+  }
+}

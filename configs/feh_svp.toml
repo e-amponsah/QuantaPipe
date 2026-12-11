@@ -1,0 +1,46 @@
+# Double-zeta validation (valence correlation): same code path as production, runs on the cluster.
+name = "feh_svp_cas15"
+basis = "x2c-svpall"
+relativistic = "x2c"
+frozen_core = "Ar"
+max_memory_mb = 8000
+# near-equilibrium points (spectroscopy) + stretched points (strong correlation)
+r_grid = [1.25, 1.30, 1.35, 1.45, 1.50, 1.55, 1.60, 1.65, 1.70, 1.80, 1.95, 2.20, 2.60, 3.20]
+dft_functionals = ["PBE", "BP86", "TPSS", "R2SCAN", "B3LYP", "PBE0", "TPSSH", "M06L"]
+
+[active_space]
+aolabels = ["Fe 3d", "Fe 4d", "Fe 4s", "Fe 4p", "H 1s"]   # + Fe 4p (sigma 4s-4p re-hybridisation): CAS(9e,15o), 30 qubits
+minao = "cc-pvtz-dk"
+threshold = 0.2
+
+[sqd_ucj]
+enabled = true
+topology = "all-to-all"
+n_reps = 0              # 0 = full UCJ from CCSD amplitudes
+shots = 1000000
+samples_per_batch = 5000
+num_batches = 4
+max_iterations = 10
+seed = 7
+
+[skqd]
+enabled = true           # exact time evolution (validation); hardware uses Trotter circuits
+backend = "exact"
+dt = 1.0
+n_states = 16
+shots = 150000
+samples_per_batch = 20000
+num_batches = 3
+max_iterations = 8
+seed = 7
+
+[dmrg]
+enabled = false
+
+[resources]
+enabled = true
+
+[nevpt2]
+# SC-NEVPT2 on the exact and on every quantum-solver CAS wavefunction, plus CASSCF-NEVPT2
+enabled = true
+casscf = true

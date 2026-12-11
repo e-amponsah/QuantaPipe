@@ -1,0 +1,49 @@
+{
+  "key": "H",
+  "species": "H",
+  "r": null,
+  "spin": 1,
+  "basis": "x2c-svpall",
+  "nao": 5,
+  "ROHF": -0.4992847539876998,
+  "_scf": {
+    "stable": true,
+    "guess": "minao",
+    "tried": {
+      "minao": {
+        "energy": -0.4992847539876998,
+        "converged": true,
+        "stable": true
+      },
+      "atom": {
+        "energy": -0.4992847539876998,
+        "converged": true,
+        "stable": true
+      },
+      "huckel": {
+        "energy": -0.4992847539876998,
+        "converged": true,
+        "stable": true
+      }
+    },
+    "populations": {
+      "H_1s": {
+        "alpha": 0.995,
+        "beta": 0.0,
+        "total": 0.995,
+        "spin": 0.995
+      }
+    }
+  },
+  "CCSD": -0.4992847539876998,
+  "CCSD(T)": -0.4992847539876998,
+  "DFT:PBE": -0.4986355769206003,
+  "DFT:BP86": -0.49913363067146166,
+  "DFT:TPSS": -0.49926417833737385,
+  "DFT:R2SCAN": -0.4992153923417927,
+  "DFT:B3LYP": -0.501265056347036,
+  "DFT:PBE0": -0.5002969977654337,
+  "DFT:TPSSH": -0.49926610836031965,
+  "DFT:M06L": -0.5016716372445524,
+  "seconds": 28.83096194267273
+}

@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+data/raw/*
+!data/raw/.gitkeep
+# small public inputs needed to reproduce the model from a clean clone
+!data/raw/eia/
+!data/raw/gnss/
+!data/raw/phmsa/
+data/raw/phmsa/*
+!data/raw/phmsa/incident_gas_transmission_gathering_jan2010_present.zip
+.ipynb_checkpoints/
+results/feh_local_run.log
+results/*.log
+results/*.err
+exports/
+jobs/hpc/logs/
+jobs/hpc/queues/
+results/hardware_emulation/smoke*/
+
+# large regenerated products (python -m src.insar.disp velocity / python -m src.insar.strain)
+data/processed/insar_velocity_*.npz
+data/processed/insar_strain_*.npz
+
+jobs/hpc/site.sh

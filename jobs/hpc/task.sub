@@ -1,0 +1,17 @@
+# Generic HTCondor submit file for every campaign (src/jobs/campaigns.py).
+# Do not submit by hand: use   bash jobs/hpc/submit.sh <campaign>
+# which writes the queue file and passes campaign, cpus, memory and flavour.
+executable     = jobs/hpc/run_task.sh
+arguments      = $(module) $(task_args)
+environment    = "PROJECT_DIR=$ENV(PWD) VENV=$ENV(VENV) OMP_NUM_THREADS=$(cpus)"
+getenv         = False
+request_cpus   = $(cpus)
+request_memory = $(memory)
++JobFlavour    = "$(flavour)"
+output         = jobs/hpc/logs/$(campaign)/$(task_id).out
+error          = jobs/hpc/logs/$(campaign)/$(task_id).err
+log            = jobs/hpc/logs/$(campaign)/condor.log
+batch_name     = $(campaign)
+# a job that is evicted or crashes leaves no output: it is simply requeued by submit.sh
+on_exit_hold   = (ExitCode =!= 0)
+queue task_id, module, task_args from jobs/hpc/queues/$(campaign).txt

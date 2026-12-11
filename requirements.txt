@@ -1,0 +1,27 @@
+pyscf>=2.15
+qiskit>=2.0
+qiskit-aer
+qiskit-ibm-runtime
+qiskit-addon-sqd>=0.14
+ffsim>=0.0.86
+block2>=0.5.4
+geometric
+basis-set-exchange
+pennylane>=0.45
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+openpyxl                  # PHMSA annual reports
+pyarrow
+geopandas                 # corridor routes and segments
+shapely
+pyproj
+xarray
+h5netcdf
+h5py
+earthaccess               # NASA OPERA DISP-S1 (Earthdata Login)
+rasterio                  # DISP-S1-STATIC line-of-sight layer (windowed read)
+requests
+pytest

@@ -1,0 +1,15 @@
+# Batch-job dependencies only (cluster). Local analysis/plots/FTQC estimates use requirements.txt.
+# Left out on purpose (large, not needed by any campaign task): pennylane (+jax/jaxlib),
+# geometric, pandas, scikit-learn, matplotlib.
+pyscf>=2.15
+ase>=3.23                  # M2: structures and Quantum ESPRESSO I/O
+basis-set-exchange        # x2c-SVPall, x2c-TZVPall, cc-pwCVTZ-DK are not built into PySCF
+qiskit>=2.0
+qiskit-aer
+qiskit-ibm-runtime        # FakeFez calibrated device model
+qiskit-addon-sqd>=0.14
+ffsim>=0.0.86
+block2>=0.5.4             # DMRG (feh_production)
+numpy
+scipy
+pytest

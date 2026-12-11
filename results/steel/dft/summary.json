@@ -1,0 +1,98 @@
+{
+ "reference": {
+  "a0": {
+   "a0_A": 2.830511513,
+   "a0_exp_A": 2.8665,
+   "kpts": [
+    16,
+    16,
+    16
+   ],
+   "energy_per_atom_eV": -4479.966711519459,
+   "magnetism": {
+    "total_magnetization": 4.29,
+    "absolute_magnetization": 4.52,
+    "moment_Fe": [
+     2.1929,
+     2.1929
+    ]
+   },
+   "qe": "v.7.6",
+   "seconds": 442.80083990097046
+  },
+  "h2": {
+   "energy_eV": -31.74548260696128,
+   "bond_A": 0.7503305658000006,
+   "box_A": 12.0,
+   "vib": {
+    "frequencies_cm1": [
+     -17.07065627263378,
+     -11.781417647380428,
+     -0.13419234891043677,
+     5.892106540617572,
+     30.03170984943755,
+     4316.999829200735
+    ],
+    "delta_A": 0.01,
+    "n_imaginary": 0,
+    "zpe_eV": 0.2676198817414448
+   },
+   "qe": "v.7.6",
+   "seconds": 1953.6028757095337
+  }
+ },
+ "solution": {
+  "T_n3": {
+   "E_sol_eV": 0.26351885094604377,
+   "E_sol_zpe_eV": 0.36790629683500503
+  },
+  "O_n3": {
+   "E_sol_eV": 0.4138116778497949,
+   "E_sol_zpe_eV": null
+  }
+ },
+ "saddles": {
+  "O-T_n3": {
+   "dE_eV": 0.15029282690375112,
+   "dE_zpe_eV": null,
+   "n_imaginary": null
+  }
+ },
+ "traps": {},
+ "convergence": {},
+ "experiment": {
+  "solution": {
+   "dft_zpe": {
+    "value": 0.36790629683500503,
+    "cell": "n3"
+   },
+   "exp": 0.296
+  },
+  "diffusion_barrier": {
+   "dft_zpe": null,
+   "exp": [
+    0.04,
+    0.07
+   ]
+  },
+  "vacancy_binding": {
+   "dft_zpe": null,
+   "exp": 0.63
+  },
+  "lattice_constant": {
+   "dft": 2.830511513,
+   "exp": 2.8665
+  }
+ },
+ "status": {
+  "complete": [
+   "H_T_n3",
+   "bulk_n3",
+   "bulk_n4"
+  ],
+  "zpe_pending": [
+   "H_O_n3"
+  ],
+  "checkpointed": []
+ }
+}

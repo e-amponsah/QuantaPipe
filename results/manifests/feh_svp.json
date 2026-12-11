@@ -1,0 +1,28 @@
+{
+  "campaign": "feh_svp",
+  "description": "FeH curve, x2c-SVPall, CAS(9e,15o) = 30 qubits: CCSD(T), exact, SQD, SKQD, NEVPT2, DFT",
+  "created": "20261130-094209",
+  "host": "cluster-node",
+  "python": "3.12.11",
+  "git_commit": "7971872e025005f56000864d94c352de573d234d",
+  "git_dirty": false,
+  "tasks": {
+    "H": "done",
+    "Fe": "done",
+    "FeH_r1.250": "done",
+    "FeH_r1.300": "done",
+    "FeH_r1.350": "done",
+    "FeH_r1.450": "done",
+    "FeH_r1.500": "done",
+    "FeH_r1.550": "done",
+    "FeH_r1.600": "done",
+    "FeH_r1.650": "done",
+    "FeH_r1.700": "done",
+    "FeH_r1.800": "done",
+    "FeH_r1.950": "done",
+    "FeH_r2.200": "done",
+    "FeH_r2.600": "done",
+    "FeH_r3.200": "done"
+  },
+  "after": "python -m src.quantum.resources --run results/feh/feh_svp_cas15 && python -m src.quantum.experiments.feh_report --run results/feh/feh_svp_cas15"
+}

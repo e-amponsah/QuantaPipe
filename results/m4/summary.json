@@ -1,0 +1,162 @@
+{
+ "energies": {
+  "E_sol_zpe": 0.296,
+  "E_sol_source": "fallback: experimental heat of solution",
+  "E_b": 0.31,
+  "E_b_source": "H binding at the decohesion site (grain boundary / carbide interface); ~30 kJ/mol used by Serebrinsky, Carter & Ortiz, JMPS 52 (2004) 2403",
+  "E_sol_pbe": 0.36790629683500503,
+  "E_sol_pbe_cell": "n3"
+ },
+ "baseline": {
+  "rate_per_1000mi_yr": 0.05065001140615746,
+  "n_events": 135,
+  "mile_years": 2665349.844,
+  "years": [
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ]
+ },
+ "corridor": {
+  "0.00": {
+   "expected_ruptures_per_yr": 0.026234245092546935,
+   "mean_M_H": 1.0
+  },
+  "0.05": {
+   "expected_ruptures_per_yr": 0.02681914267494034,
+   "mean_M_H": 1.0222139733979527
+  },
+  "0.20": {
+   "expected_ruptures_per_yr": 0.027409138387705506,
+   "mean_M_H": 1.0446207969433619
+  },
+  "1.00": {
+   "expected_ruptures_per_yr": 0.02888921697126717,
+   "mean_M_H": 1.100827959556682
+  }
+ },
+ "M_G": {
+  "max": 1.013172013139497,
+  "n_above_1_1": 0,
+  "horizontal_strain_scale": 0.11460058255303791,
+  "axial_strain_max": 1.2890312110152102e-05,
+  "axial_stress_max_MPa": 2.5780624220304205,
+  "insar_available": true
+ },
+ "ablation": {
+  "DFT_0.10eV": {
+   "sigma_eV": 0.1,
+   "expected_ruptures_p05": 0.02623455932123969,
+   "median": 0.027980193510728404,
+   "p95": 1.728702259793913,
+   "p95_over_p05": 65.89408415922364,
+   "top20_overlap_mean": 1.0
+  },
+  "quantum_target_0.02eV": {
+   "sigma_eV": 0.02,
+   "expected_ruptures_p05": 0.02642812403607252,
+   "median": 0.027607464873354578,
+   "p95": 0.03477164378730892,
+   "p95_over_p05": 1.3157060917319778,
+   "top20_overlap_mean": 1.0
+  }
+ },
+ "parameters": [
+  {
+   "k": "E_sol_zpe_T_eV",
+   "status": "M2",
+   "value": 0.296
+  },
+  {
+   "k": "zpe_H2_eV",
+   "status": "verified",
+   "value": 0.2676
+  },
+  {
+   "k": "H2_bond_A",
+   "status": "verified",
+   "value": 0.7414
+  },
+  {
+   "k": "T_sites_per_Fe",
+   "status": "verified",
+   "value": 6.0
+  },
+  {
+   "k": "V_H_cm3_mol",
+   "status": "verified",
+   "value": 2.0
+  },
+  {
+   "k": "V_M_cm3_mol",
+   "status": "verified",
+   "value": 7.116
+  },
+  {
+   "k": "E_b_dislocation_eV",
+   "status": "verified",
+   "value": 0.2093589677151889
+  },
+  {
+   "k": "E_b_interface_eV",
+   "status": "unverified",
+   "value": 0.31
+  },
+  {
+   "k": "cohesion_c1",
+   "status": "unverified",
+   "value": 1.0467
+  },
+  {
+   "k": "cohesion_c2",
+   "status": "unverified",
+   "value": 0.1687
+  },
+  {
+   "k": "crack_tip_hydrostatic_over_yield",
+   "status": "unverified",
+   "value": 2.5
+  },
+  {
+   "k": "E_GPa",
+   "status": "verified",
+   "value": 200.0
+  },
+  {
+   "k": "nu",
+   "status": "verified",
+   "value": 0.3
+  },
+  {
+   "k": "yield_over_smys",
+   "status": "assumption",
+   "value": 1.1
+  },
+  {
+   "k": "flaw_exponent_q",
+   "status": "assumption",
+   "value": 2.0
+  },
+  {
+   "k": "T_K",
+   "status": "assumption",
+   "value": 288.15
+  },
+  {
+   "k": "insar_years",
+   "status": "assumption",
+   "value": 10.34
+  },
+  {
+   "k": "horizontal_strain_scale",
+   "status": "calibrated",
+   "value": 0.1146
+  }
+ ]
+}

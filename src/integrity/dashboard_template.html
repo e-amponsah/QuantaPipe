@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuantaPipe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root{
+  --ink:#1f2328; --ink-2:#5f6670; --ink-3:#8a919b; --line:#e6e8eb; --card:rgba(255,255,255,.96);
+  --chip:#f1f3f5; --accent:#0f766e; --accent-ink:#fff; --accent-soft:#e6f4f2; --shadow:0 2px 6px rgba(15,23,42,.10),0 8px 24px rgba(15,23,42,.12);
+  --r:16px; --bg:#0b0f14;
+  --risk-0:#2e9e6b; --risk-1:#9cc43c; --risk-2:#f2c12e; --risk-3:#f08a24; --risk-4:#d6372e;
+  --hz-fast:#b44cff; --hz-sink:#dcb3ff;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ink:#e8eaed; --ink-2:#b0b6bf; --ink-3:#8a919b; --line:#2c323a; --card:rgba(28,32,38,.95); --chip:#2a3038; --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#12312e;}}
+:root[data-theme="dark"]{--ink:#e8eaed; --ink-2:#b0b6bf; --ink-3:#8a919b; --line:#2c323a; --card:rgba(28,32,38,.95); --chip:#2a3038; --accent:#2dd4bf; --accent-ink:#06201d; --accent-soft:#12312e;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);font-family:Poppins,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#map{position:fixed;inset:0;z-index:0;background:#0b0f14}
+.leaflet-container{font-family:Poppins,system-ui,sans-serif}
+.leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75)!important}
+.leaflet-control-zoom{display:none}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+
+/* top bar */
+.top{position:fixed;top:16px;left:88px;right:16px;display:flex;gap:12px;align-items:center;z-index:500;pointer-events:none}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;height:48px}
+.brand .mark{width:30px;height:30px;border-radius:50%;background:conic-gradient(from 210deg,#0f766e,#2dd4bf,#f2c12e,#d6372e,#0f766e);position:relative}
+.brand .mark::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--card)}
+.brand b{font-weight:600;font-size:15px;letter-spacing:.1px}.brand span{font-size:12px;color:var(--ink-2)}
+.search{flex:1;max-width:440px;display:flex;align-items:center;gap:10px;height:48px;padding:0 16px}
+.search input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:14px;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.spacer{flex:1}
+.iconbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center}
+.iconbtn svg,.rail svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* rail */
+.rail{position:fixed;left:16px;top:16px;bottom:16px;width:56px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0;z-index:600}
+.rail button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);position:relative}
+.rail button:hover{background:var(--chip);color:var(--ink)}
+.rail button.on{background:var(--accent-soft);color:var(--accent)}
+.rail button[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:54px;top:50%;transform:translateY(-50%);white-space:nowrap;background:#1f2328;color:#fff;font-size:12px;padding:5px 9px;border-radius:8px}
+.rail .grow{flex:1}
+
+/* side panel */
+.panel{position:fixed;left:88px;top:76px;width:360px;max-height:calc(100% - 196px);display:flex;flex-direction:column;z-index:500;overflow:hidden;transition:opacity .2s,transform .2s}
+.panel.hide{opacity:0;transform:translateX(-12px);pointer-events:none}
+.ph{padding:18px 20px 10px}.ph h2{font-size:17px;font-weight:600}.ph p{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.pb{overflow:auto;padding:0 8px 12px}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer}
+.item:hover,.item.sel{background:var(--chip)}
+.item .n{font-size:12px;font-weight:600;color:var(--ink-3);text-align:center}
+.item .t{font-size:13.5px;font-weight:500;line-height:1.25}.item .s{font-size:12px;color:var(--ink-2)}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+.section{padding:6px 12px 14px}.section h3{font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.6px;margin:10px 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.row:last-child{border-bottom:0}.row small{display:block;color:var(--ink-2);font-size:12px}
+.switch{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .2s}
+.switch.on{background:var(--accent)}.switch.on::after{left:19px}.switch[disabled]{opacity:.4;cursor:not-allowed}
+.seg2{display:flex;background:var(--chip);border-radius:12px;padding:3px}.seg2 button{flex:1;padding:7px 10px;border-radius:9px;font-size:13px;color:var(--ink-2)}
+.seg2 button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.status{font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.status.live{background:#e3f4ea;color:#17663f}.status.prior{background:#eef1f6;color:#44546a}.status.fallback{background:#fff4d6;color:#7a5b00}.status.pending{background:#f1f3f5;color:#5f6670}
+.prose{font-size:13.5px;line-height:1.6;color:var(--ink-2)}.prose b{color:var(--ink);font-weight:600}
+
+/* segment card */
+.detail{position:fixed;right:16px;top:76px;width:340px;max-height:calc(100% - 196px);overflow:auto;z-index:500;transition:opacity .2s,transform .2s}
+.detail.hide{opacity:0;transform:translateX(12px);pointer-events:none}
+.dh{padding:18px 20px 6px;display:flex;justify-content:space-between;gap:10px}
+.dh h2{font-size:17px;font-weight:600}.dh p{font-size:12.5px;color:var(--ink-2)}
+.big{padding:6px 20px 14px;display:flex;align-items:baseline;gap:8px}.big b{font-size:40px;font-weight:600;letter-spacing:-.5px}.big span{color:var(--ink-2);font-size:13px}
+.drv{padding:0 20px 16px}.drv .r{display:grid;grid-template-columns:96px 1fr 52px;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+.track{height:6px;border-radius:3px;background:var(--chip);position:relative;overflow:hidden}.track i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent)}
+.drv .v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.foot{border-top:1px solid var(--line);padding:12px 20px 16px;font-size:12.5px;color:var(--ink-2);display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.foot b{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.hzb{margin:0 20px 14px;padding:12px 14px;border-radius:12px;background:rgba(180,76,255,.10);border:1px solid rgba(180,76,255,.35);font-size:12.5px;line-height:1.55;color:var(--ink-2)}
+.hzb b{color:var(--ink);font-weight:600}.hzb .tag{font-weight:600;color:var(--hz-fast);font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px}
+.hzb.nd{background:var(--chip);border-color:var(--line)}
+.hpill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;color:#2a0a40}
+.hzkey{display:flex;gap:10px;margin-top:7px;font-size:10.5px;color:var(--ink-2);white-space:nowrap}.hzkey i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:4px}
+
+/* dock */
+.dock{position:fixed;left:calc(50% + 36px);bottom:20px;transform:translateX(-50%);z-index:500;display:flex;align-items:center;gap:18px;padding:12px 14px 12px 20px;max-width:calc(100% - 32px)}
+.dock .lab{font-size:12px;color:var(--ink-2)}.dock .lab b{display:block;font-size:13.5px;color:var(--ink);font-weight:600}
+.blend{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:2px}
+.blend button{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.blend button.on{background:var(--accent);color:var(--accent-ink)}
+.stat{padding-left:18px;border-left:1px solid var(--line);font-size:12px;color:var(--ink-2);white-space:nowrap;line-height:1.35}.stat b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+.delta{font-size:12px;font-weight:600}
+
+/* colour key (in the dock) + map controls */
+.key{padding-left:18px;border-left:1px solid var(--line);width:170px}.key .bar{height:7px;border-radius:4px}
+.key .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--ink-2);margin-top:4px}
+.zoom{position:fixed;right:16px;bottom:20px;z-index:500;display:flex;flex-direction:column;overflow:hidden}
+.zoom button{width:44px;height:44px;display:grid;place-items:center;font-size:20px;color:var(--ink-2)}.zoom button+button{border-top:1px solid var(--line)}
+.zoom button:hover{background:var(--chip)}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);z-index:700;padding:10px 16px;font-size:13px;display:none}
+
+/* tour */
+.tour-dim{position:fixed;inset:0;z-index:900;display:none}
+.tour-hole{position:fixed;border-radius:18px;box-shadow:0 0 0 9999px rgba(8,12,18,.62);transition:all .35s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.tour-card{position:fixed;width:330px;padding:20px;z-index:901;transition:top .35s cubic-bezier(.2,.8,.2,1),left .35s cubic-bezier(.2,.8,.2,1)}
+.tour-card .k{font-size:11.5px;font-weight:600;color:var(--accent);letter-spacing:.6px;text-transform:uppercase}
+.tour-card h3{font-size:18px;font-weight:600;margin:6px 0 8px}.tour-card p{font-size:13.5px;line-height:1.6;color:var(--ink-2)}
+.tour-nav{display:flex;align-items:center;justify-content:space-between;margin-top:18px}
+.dots{display:flex;gap:6px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent);width:18px;border-radius:3px}
+.btn{padding:9px 16px;border-radius:999px;font-size:13px;font-weight:500}.btn.pri{background:var(--accent);color:var(--accent-ink)}.btn.ghost{color:var(--ink-2)}
+
+@media (max-width:820px){
+  .top{left:16px;top:12px}.brand span{display:none}.search{display:none}
+  .rail{left:16px;top:72px;bottom:auto;width:auto;height:56px;flex-direction:row;padding:0 6px}
+  .rail button[data-tip]:hover::after{display:none}
+  .rail .grow{display:none}
+  .panel{left:16px;right:16px;width:auto;top:auto;bottom:156px;max-height:45%}
+  .detail{left:16px;right:16px;width:auto;top:auto;bottom:156px;max-height:calc(100% - 300px)}
+  .key{display:none}.zoom{display:none}
+  .dock{left:16px;right:16px;transform:none;bottom:16px;flex-wrap:wrap;gap:10px;justify-content:space-between}
+  .dock .lab{display:none}.stat{border-left:0;padding-left:0}
+  .tour-card{left:16px!important;right:16px;width:auto}
+}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Map of the pipeline corridor"></div>
+
+<nav class="rail card" aria-label="Views">
+  <button id="r-list" class="on" data-view="list" data-tip="Inspect first"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></button>
+  <button id="r-layers" data-view="layers" data-tip="Layers"><svg viewBox="0 0 24 24"><path d="M12 3 2 8l10 5 10-5-10-5z"/><path d="m2 13 10 5 10-5"/></svg></button>
+  <button id="r-quantum" data-view="quantum" data-tip="Why quantum"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.6"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg></button>
+  <button id="r-data" data-view="data" data-tip="Data sources"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button>
+  <div class="grow"></div>
+  <button id="r-help" data-tip="Guided tour"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><circle cx="12" cy="17.5" r=".6"/></svg></button>
+</nav>
+
+<div class="top">
+  <div class="brand card"><div class="mark"></div><div><b>QuantaPipe</b><br><span>San Joaquin Valley · gas transmission</span></div></div>
+  <label class="search card"><svg viewBox="0 0 24 24" width="20" height="20" style="stroke:var(--ink-3);fill:none;stroke-width:2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" placeholder="Search a route or operator" autocomplete="off"></label>
+  <div class="spacer"></div>
+  <button class="iconbtn card" id="basemap-btn" title="Switch basemap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/></svg></button>
+</div>
+
+<aside class="panel card" id="panel"></aside>
+
+<aside class="detail card hide" id="detail"></aside>
+
+<div class="zoom card"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+
+<div class="dock card" id="dock">
+  <div class="lab" style="white-space:nowrap">H₂ blend<b>in the gas</b></div>
+  <div class="blend" id="blend"></div>
+  <div class="stat" id="stat"></div>
+  <div class="key" id="legend"><div class="lab" style="margin-bottom:6px">Risk vs US average</div>
+    <div class="bar" style="background:linear-gradient(90deg,var(--risk-0),var(--risk-1),var(--risk-2),var(--risk-3),var(--risk-4))"></div>
+    <div class="ticks"><span>0.5×</span><span>1×</span><span>2×</span><span>5×</span><span>10×</span></div>
+    <div class="hzkey" id="hzkey"><span><i style="background:var(--hz-fast)"></i>Sinking fast</span><span><i style="background:var(--hz-sink)"></i>Sinking</span></div></div>
+</div>
+
+<div class="toast card" id="toast"></div>
+
+<div class="tour-dim" id="tour"><div class="tour-hole" id="hole"></div><div class="tour-card card" id="tcard"></div></div>
+
+<script>
+const D = /*__DATA__*/null;
+const BL = ["0.00","0.05","0.20","1.00"], BL_NAME = {"0.00":"Today","0.05":"5 %","0.20":"20 %","1.00":"100 %"};
+let blend = "0.20", sel = null, view = "list", layerRisk = true, layerGround = !!D.insar, basemap = "sat", listMode = "risk", layerHazard = true;
+const HZ = D.hazard, YEAR0 = D.insar ? D.insar.period.slice(0,4) : "2016";
+const HZ_NAME = {fast:"Sinking fast", sinking:"Sinking"};
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+/* ---------- map ---------- */
+const map = L.map("map", {zoomControl:false, attributionControl:true, preferCanvas:false}).setView([36.2,-119.7], 8);
+const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {maxZoom:18, attribution:"Imagery © Esri, Maxar, Earthstar Geographics"});
+const labels = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", {maxZoom:18, opacity:.9});
+const street = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:"© OpenStreetMap contributors"});
+sat.addTo(map); labels.addTo(map);
+let ground = null;
+if (D.insar){ ground = L.imageOverlay(D.insar.png, D.insar.bounds, {opacity:.8, interactive:false}); ground.addTo(map); }
+
+const STOPS = [[0.5,"--risk-0"],[1,"--risk-1"],[2,"--risk-2"],[5,"--risk-3"],[10,"--risk-4"]];
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function hex2rgb(h){ h=h.replace("#",""); return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16)); }
+function riskColour(x){
+  const lx = Math.log10(Math.max(x,1e-6));
+  for (let i=0;i<STOPS.length-1;i++){
+    const [a,ca]=STOPS[i],[b,cb]=STOPS[i+1];
+    if (lx <= Math.log10(b) || i===STOPS.length-2){
+      const t = Math.max(0,Math.min(1,(lx-Math.log10(a))/(Math.log10(b)-Math.log10(a))));
+      const A=hex2rgb(css(ca)),B=hex2rgb(css(cb));
+      return `rgb(${A.map((v,j)=>Math.round(v+(B[j]-v)*t)).join(",")})`;
+    }
+  }
+}
+const fmtX = x => x >= 10 ? x.toFixed(0)+"×" : x >= 1 ? x.toFixed(1)+"×" : x.toFixed(2)+"×";
+const name = p => `${p.op} · Route ${p.route}`;
+function casingStyle(f){
+  const h = f.properties.hz;
+  if (layerHazard && h==="fast") return {color:css("--hz-fast"), weight:12, opacity:.95};
+  if (layerHazard && h==="sinking") return {color:css("--hz-sink"), weight:11, opacity:.9};
+  return {color:"#0b0f14", weight:8, opacity:.55};
+}
+const casing = L.geoJSON(D, {style:casingStyle, interactive:false}).addTo(map);
+const lines = L.geoJSON(D, {
+  style: f => ({color: riskColour(f.properties["r"+blend]), weight:4.5, opacity:1, lineCap:"round"}),
+  onEachFeature: (f, l) => {
+    l.on("click", () => select(f.properties.id, false));
+    l.on("mouseover", () => { if (sel !== f.properties.id) l.setStyle({weight:7}); l.bindTooltip(`${name(f.properties)} · km ${f.properties.km}<br><b>${fmtX(f.properties["r"+blend])}</b> US average`, {sticky:true, direction:"top", className:"tt"}).openTooltip(); });
+    l.on("mouseout", () => { if (sel !== f.properties.id) l.setStyle({weight:4.5}); });
+  }}).addTo(map);
+const byId = {}; lines.eachLayer(l => byId[l.feature.properties.id] = l);
+const narrow = () => innerWidth <= 820;
+const pads = () => narrow() ? {paddingTopLeft:[20,70], paddingBottomRight:[20,170]} : {paddingTopLeft:[440,90], paddingBottomRight:[60,110]};
+map.fitBounds(lines.getBounds(), pads());
+let halo = null;
+
+function restyle(){
+  lines.eachLayer(l => l.setStyle({color: riskColour(l.feature.properties["r"+blend]), weight: l.feature.properties.id===sel?7.5:4.5}));
+}
+
+/* ---------- panels ---------- */
+const P = document.getElementById("panel");
+function ranked(){ return D.features.map(f=>f.properties).sort((a,b)=>b["e"+blend]/b.len - a["e"+blend]/a.len); }
+function pillStyle(x){ return `background:${riskColour(x)}`; }
+const fmtV = v => `${v>0?"+":"−"}${Math.abs(v).toFixed(0)} mm/yr`;
+function sinking(){ return D.features.map(f=>f.properties).filter(p=>p.hz==="fast"||p.hz==="sinking").sort((a,b)=>a.vmin-b.vmin); }
+function renderList(filter=""){
+  const q = filter.trim().toLowerCase();
+  const tabs = `<div style="padding:0 12px 6px"><div class="seg2"><button data-m="risk" class="${listMode==="risk"?"on":""}">Rupture risk</button><button data-m="ground" class="${listMode==="ground"?"on":""}">Sinking ground</button></div></div>`;
+  if (listMode==="ground"){
+    const rows = sinking().filter(p => !q || name(p).toLowerCase().includes(q) || p.id.toLowerCase().includes(q));
+    P.innerHTML = `<div class="ph"><h2>Inspect first</h2><p>Fast-subsiding ground · site checks · ${HZ.km.fast+HZ.km.sinking} km flagged</p></div>${tabs}
+    <div class="pb">${rows.map((p,i)=>`<div class="item ${p.id===sel?"sel":""}" data-id="${p.id}"><div class="n">${q?"":i+1}</div>
+      <div><div class="t">${name(p)}</div><div class="s">km ${p.km} · sunk ${Math.abs(p.settle).toFixed(1)} m since ${YEAR0}</div></div>
+      <span class="hpill" style="background:${css(p.hz==="fast"?"--hz-fast":"--hz-sink")};${p.hz==="fast"?"color:#fff":""}">${fmtV(p.vmin)}</span></div>`).join("") || `<p class="prose" style="padding:12px">No flagged segment matches.</p>`}</div>`;
+    bindList(); return;
+  }
+  const rows = ranked().filter(p => !q || name(p).toLowerCase().includes(q) || p.id.toLowerCase().includes(q)).slice(0, q?60:20);
+  P.innerHTML = `<div class="ph"><h2>Inspect first</h2><p>${BL_NAME[blend]==="Today"?"Natural gas today":BL_NAME[blend]+" hydrogen blend"} · ranked by rupture risk per km</p></div>${tabs}
+  <div class="pb">${rows.map((p,i)=>`<div class="item ${p.id===sel?"sel":""}" data-id="${p.id}"><div class="n">${q?"":i+1}</div>
+    <div><div class="t">${name(p)}</div><div class="s">km ${p.km} · ${p.len.toFixed(1)} km${HZ_NAME[p.hz]?` · <span style="color:var(--hz-fast);font-weight:500">${HZ_NAME[p.hz].toLowerCase()}</span>`:""}</div></div>
+    <span class="pill" style="${pillStyle(p["r"+blend])}">${fmtX(p["r"+blend])}</span></div>`).join("") || `<p class="prose" style="padding:12px">No segment matches.</p>`}</div>`;
+  bindList();
+}
+function bindList(){
+  P.querySelectorAll(".item").forEach(el => el.onclick = () => select(el.dataset.id, true));
+  P.querySelectorAll(".seg2 button[data-m]").forEach(b => b.onclick = () => { listMode=b.dataset.m; renderList(document.getElementById("q").value); });
+}
+function renderLayers(){
+  P.innerHTML = `<div class="ph"><h2>Layers</h2><p>What the map shows</p></div><div class="section">
+    <div class="row"><div>Pipeline risk<small>Segments coloured by rupture risk</small></div><button class="switch ${layerRisk?"on":""}" id="t-risk" aria-label="Pipeline risk"></button></div>
+    <div class="row"><div>Sinking ground flags<small>Outlined: sinking ≥ ${-HZ.sinking} mm/yr, bright purple ≥ ${-HZ.fast}</small></div><button class="switch ${layerHazard?"on":""}" id="t-hz" aria-label="Sinking ground flags"></button></div>
+    <div class="row"><div>Ground motion<small>${D.insar?`Vertical velocity, ${D.insar.period}`:"InSAR processing, not yet available"}</small></div><button class="switch ${layerGround?"on":""}" id="t-ground" ${D.insar?"":"disabled"} aria-label="Ground motion"></button></div>
+    <h3>Basemap</h3><div class="seg2"><button data-b="sat" class="${basemap==="sat"?"on":""}">Satellite</button><button data-b="map" class="${basemap==="map"?"on":""}">Map</button></div>
+    ${D.insar?`<h3>Ground motion scale</h3><div class="bar" style="height:8px;border-radius:4px;background:linear-gradient(90deg,#a50026,#f46d43,#fee090,#e0f3f8,#74add1,#313695)"></div>
+      <div class="ticks" style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);margin-top:5px"><span>−${D.insar.limit_mm_yr} mm/yr (sinking)</span><span>0</span><span>+${D.insar.limit_mm_yr}</span></div>`:""}
+  </div>`;
+  document.getElementById("t-risk").onclick = () => { layerRisk=!layerRisk; [lines,casing].forEach(l=>layerRisk?l.addTo(map):map.removeLayer(l)); renderLayers(); };
+  document.getElementById("t-hz").onclick = () => { layerHazard=!layerHazard; casing.setStyle(casingStyle); document.getElementById("hzkey").style.visibility=layerHazard?"visible":"hidden"; renderLayers(); };
+  const tg = document.getElementById("t-ground"); if (D.insar) tg.onclick = () => { layerGround=!layerGround; layerGround?ground.addTo(map):map.removeLayer(ground); lines.bringToFront(); renderLayers(); };
+  P.querySelectorAll(".seg2 button").forEach(b => b.onclick = () => setBasemap(b.dataset.b));
+}
+function renderQuantum(){
+  const A = D.ablation, lo = Math.log10(Math.min(A.dft[0],A.quantum[0])*0.8), hi = Math.log10(Math.max(A.dft[1],A.quantum[1])*1.25);
+  const pos = x => 100*(Math.log10(x)-lo)/(hi-lo);
+  const bar = (r,c) => `<div style="position:relative;height:10px;background:var(--chip);border-radius:5px;margin:8px 0 4px"><i style="position:absolute;left:${pos(r[0])}%;width:${Math.max(1.5,pos(r[1])-pos(r[0]))}%;top:0;bottom:0;border-radius:5px;background:${c}"></i></div>`;
+  P.innerHTML = `<div class="ph"><h2>Why quantum</h2><p>How precisely we know the risk at 20 % hydrogen</p></div><div class="section">
+    <p class="prose">Hydrogen weakens steel where it collects at defects. How much collects depends <b>exponentially</b> on two binding energies, so a small error in the chemistry becomes a large error in risk.</p>
+    <h3>Corridor ruptures per year (90 % range)</h3>
+    <div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>Standard DFT accuracy</span><b>${(A.dft[1]/A.dft[0]).toFixed(0)}× range</b></div>${bar(A.dft,"var(--risk-3)")}<small style="color:var(--ink-2)">${A.dft[0].toFixed(3)} to ${A.dft[1].toFixed(2)}</small></div>
+    <div class="row" style="display:block"><div style="display:flex;justify-content:space-between"><span>Chemical accuracy</span><b>${(A.quantum[1]/A.quantum[0]).toFixed(1)}× range</b></div>${bar(A.quantum,"var(--accent)")}<small style="color:var(--ink-2)">${A.quantum[0].toFixed(3)} to ${A.quantum[1].toFixed(3)}</small></div>
+    <p class="prose" style="margin-top:12px">Chemical accuracy needs correlated methods for the open-shell iron–hydrogen bond. We compute it with CCSD(T), DMRG and the quantum algorithms SQD and SKQD today, and size the fault-tolerant hardware that extends it to realistic defects.</p>
+  </div>`;
+}
+function renderData(){
+  P.innerHTML = `<div class="ph"><h2>Data sources</h2><p>Every input and its state</p></div><div class="section">${D.sources.map(s=>`
+    <div class="row"><div>${s.name}<small>${s.detail}</small></div><span class="status ${s.status}">${{live:"Live",prior:"Prior",fallback:"Fallback",pending:"Pending"}[s.status]}</span></div>`).join("")}
+    <p class="prose" style="margin-top:10px"><b>Prior</b>: per-segment pipe attributes are not public; each segment carries its operator's reported mileage mix until the operator shares its records.</p></div>`;
+}
+function setView(v){
+  view = v; document.querySelectorAll(".rail button[data-view]").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  P.classList.remove("hide");
+  ({list:renderList, layers:renderLayers, quantum:renderQuantum, data:renderData})[v]();
+}
+document.querySelectorAll(".rail button[data-view]").forEach(b => b.onclick = () => {
+  if (view===b.dataset.view && !P.classList.contains("hide")) { P.classList.add("hide"); b.classList.remove("on"); return; }
+  setView(b.dataset.view);
+});
+document.getElementById("q").oninput = e => { if (view!=="list") setView("list"); renderList(e.target.value); };
+
+/* ---------- segment card ---------- */
+const DET = document.getElementById("detail");
+function select(id, fly){
+  sel = id; const l = byId[id], p = l.feature.properties;
+  restyle(); l.bringToFront();
+  if (halo) map.removeLayer(halo);
+  halo = L.geoJSON(l.feature, {style:{color:"#fff", weight:13, opacity:.35}, interactive:false}).addTo(map); l.bringToFront();
+  if (fly) map.flyToBounds(l.getBounds(), narrow() ? {paddingTopLeft:[20,70], paddingBottomRight:[20,360], maxZoom:13, duration:.9} : {paddingTopLeft:[440,120], paddingBottomRight:[380,140], maxZoom:13, duration:.9});
+  renderDetail();
+  if (view==="list") renderList(document.getElementById("q").value);
+}
+function renderDetail(){
+  if (!sel){ DET.classList.add("hide"); return; }
+  const p = byId[sel].feature.properties, h = p["h"+blend], r = p["r"+blend];
+  const drv = [["History", p.hist, "vintage & stress"], ["Ground strain", p.ground, "satellite + GNSS"], ["Hydrogen", h, BL_NAME[blend]==="Today"?"no hydrogen":BL_NAME[blend]+" blend"]];
+  const w = x => Math.max(4, Math.min(100, 50 + 50*Math.log10(x)/Math.log10(5)));
+  DET.innerHTML = `<div class="dh"><div><h2>${name(p)}</h2><p>km ${p.km} · ${p.len.toFixed(2)} km segment</p></div>
+    <button class="iconbtn" id="close" style="width:36px;height:36px" aria-label="Close"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="big"><b style="color:${riskColour(r)}">${fmtX(r)}</b><span>rupture risk vs US average</span></div>
+    <div class="drv"><div style="font-size:12px;font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.6px">What drives it</div>
+      ${drv.map(([k,x,s])=>`<div class="r"><div>${k}<div style="font-size:11px;color:var(--ink-3)">${s}</div></div><div class="track"><i style="width:${w(x)}%"></i></div><div class="v">${fmtX(x)}</div></div>`).join("")}</div>
+    ${HZ_NAME[p.hz]?`<div class="hzb"><div class="tag">${HZ_NAME[p.hz]}</div>Sinking up to <b>${Math.abs(p.vmin).toFixed(0)} mm/yr</b>, about <b>${Math.abs(p.settle).toFixed(1)} m since ${YEAR0}</b>. The pipe barely feels the gradual strain, but fast subsidence is where earth fissures and abrupt settlement at crossings and fittings occur. <b>Schedule a site check.</b></div>`
+      : p.hz==="no data" ? `<div class="hzb nd">No reliable satellite measurement on this segment (signal lost to vegetation or terrain, or outside the frame): ground motion unknown.</div>` : ""}
+    <div class="foot"><div>Fastest sinking<b>${p.vmin===null?"–":fmtV(p.vmin)}</b></div><div>Expected ruptures<b>${(p["e"+blend]*1000).toFixed(3)} per 1000 yr</b></div></div>`;
+  DET.classList.remove("hide");
+  document.getElementById("close").onclick = () => { sel=null; if (halo) map.removeLayer(halo); restyle(); renderDetail(); if (view==="list") renderList(document.getElementById("q").value); };
+}
+
+/* ---------- dock ---------- */
+function renderDock(){
+  document.getElementById("blend").innerHTML = BL.map(b=>`<button data-b="${b}" class="${b===blend?"on":""}">${BL_NAME[b]}</button>`).join("");
+  document.querySelectorAll("#blend button").forEach(b => b.onclick = () => { blend=b.dataset.b; restyle(); renderDock(); renderDetail(); if (view==="list") renderList(document.getElementById("q").value); });
+  const e = D.corridor[blend].expected, e0 = D.corridor["0.00"].expected, d = 100*(e/e0-1);
+  const km = D.features.reduce((s,f)=>s+f.properties.len,0);
+  document.getElementById("stat").innerHTML = `<b>${(1/e).toFixed(0)} years</b>between ruptures, ${km.toFixed(0)} km corridor<br>${blend==="0.00"?"<span class=\"delta\" style=\"color:var(--ink-3)\">natural gas baseline</span>":`<span class="delta" style="color:${d>0?"var(--risk-4)":"var(--risk-0)"}">${d>0?"▲":"▼"} ${Math.abs(d).toFixed(1)} % risk vs today</span>`}`;
+}
+function setBasemap(b){
+  basemap=b; if (b==="sat"){ map.removeLayer(street); sat.addTo(map); labels.addTo(map); } else { map.removeLayer(sat); map.removeLayer(labels); street.addTo(map); }
+  if (ground && layerGround) ground.bringToFront(); casing.bringToFront(); lines.bringToFront(); if (view==="layers") renderLayers();
+}
+document.getElementById("basemap-btn").onclick = () => setBasemap(basemap==="sat"?"map":"sat");
+document.getElementById("zin").onclick = () => map.zoomIn();
+document.getElementById("zout").onclick = () => map.zoomOut();
+document.addEventListener("keydown", e => { if (e.key==="Escape"){ if (document.getElementById("tour").style.display==="block") endTour(); else { P.classList.add("hide"); document.querySelectorAll(".rail button").forEach(b=>b.classList.remove("on")); } } });
+
+/* ---------- guided tour ---------- */
+const STEPS = [
+  {el:null, k:"Welcome", t:"Pipeline integrity under hydrogen", p:"QuantaPipe ranks every kilometre of a gas pipeline by rupture risk, combining incident history, satellite ground motion and quantum-chemistry hydrogen physics. This tour takes 30 seconds."},
+  {el:"#dock", k:"Step 1", t:"Choose a hydrogen blend", p:"Operators plan to blend hydrogen into natural gas. Pick a blend and the whole map re-scores. The corridor figure shows the mean time between ruptures and how blending changes it."},
+  {el:"#map", hole:[0.38,0.2,0.36,0.62], k:"Step 2", t:"Read the map", p:"Each segment is coloured by rupture risk relative to the US average for gas transmission pipe: green is below average, red is several times above. Hover for a quick read, click for details."},
+  {el:"#panel", k:"Step 3", t:"Inspect first", p:"The ranked list is your inspection plan: the kilometres with the highest risk per km come first. Switch to Sinking ground for segments on fast-subsiding land, outlined in purple on the map: they need a site check whatever their risk score."},
+  {el:"#detail", demo:true, k:"Step 4", t:"Understand why", p:"Every segment shows what drives its risk: pipe history (vintage and operating stress), ground strain from satellite and GNSS, and the hydrogen effect for the chosen blend, plus a flag when the ground beneath it is sinking fast."},
+  {el:".rail", k:"Step 5", t:"Go deeper", p:"Layers turn on satellite ground motion. Why quantum shows how much the chemistry's accuracy matters. Data sources lists every input and whether it is live. Replay this tour from the question mark."}
+];
+let ti = 0;
+const TOUR = document.getElementById("tour"), HOLE = document.getElementById("hole"), TC = document.getElementById("tcard");
+function startTour(){ ti=0; setView("list"); TOUR.style.display="block"; showStep(); }
+function endTour(){ TOUR.style.display="none"; store.set("ip_tour_done","1"); }
+function showStep(){
+  const s = STEPS[ti]; let r;
+  if (s.demo && !sel){ select((sinking()[0] || ranked()[0]).id, true); }
+  if (!s.el){ r = {left:innerWidth/2, top:innerHeight/2, width:0, height:0}; }
+  else if (s.hole){ r = {left:innerWidth*s.hole[0], top:innerHeight*s.hole[1], width:innerWidth*s.hole[2], height:innerHeight*s.hole[3]}; }
+  else { r = document.querySelector(s.el).getBoundingClientRect(); }
+  const pad = s.el ? 8 : 0;
+  Object.assign(HOLE.style, {left:(r.left-pad)+"px", top:(r.top-pad)+"px", width:(r.width+2*pad)+"px", height:(r.height+2*pad)+"px"});
+  TC.innerHTML = `<div class="k">${s.k}</div><h3>${s.t}</h3><p>${s.p}</p>
+    <div class="tour-nav"><div class="dots">${STEPS.map((_,i)=>`<i class="${i===ti?"on":""}"></i>`).join("")}</div>
+    <div>${ti<STEPS.length-1?`<button class="btn ghost" id="tskip">Skip</button>`:""}<button class="btn pri" id="tnext">${ti===0?"Start tour":ti===STEPS.length-1?"Done":"Next"}</button></div></div>`;
+  const cw = 330, ch = TC.offsetHeight || 220, m = 16;
+  let x, y;
+  if (!s.el){ x = innerWidth/2 - cw/2; y = innerHeight/2 - ch/2; }
+  else if (r.left + r.width + cw + 2*m < innerWidth){ x = r.left + r.width + m + pad; y = Math.min(Math.max(m, r.top), innerHeight - ch - m); }
+  else if (r.left - cw - 2*m > 0){ x = r.left - cw - m - pad; y = Math.min(Math.max(m, r.top), innerHeight - ch - m); }
+  else { x = Math.max(m, Math.min(innerWidth - cw - m, r.left + r.width/2 - cw/2)); y = r.top - ch - m - pad > m ? r.top - ch - m - pad : Math.min(innerHeight - ch - m, r.top + r.height + m + pad); }
+  TC.style.left = x+"px"; TC.style.top = y+"px";
+  document.getElementById("tnext").onclick = () => { if (ti===STEPS.length-1) endTour(); else { ti++; showStep(); } };
+  const sk = document.getElementById("tskip"); if (sk) sk.onclick = endTour;
+}
+document.getElementById("r-help").onclick = startTour;
+addEventListener("resize", () => { if (TOUR.style.display==="block") showStep(); });
+
+/* ---------- init ---------- */
+renderDock(); setView("list");
+if (!store.get("ip_tour_done")) setTimeout(startTour, 600);
+</script>
+</body>
+</html>

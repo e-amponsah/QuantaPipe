@@ -1,0 +1,118 @@
+{
+  "key": "FeH_r1.800",
+  "species": "FeH",
+  "r": 1.8,
+  "spin": 3,
+  "basis": "x2c-svpall",
+  "nao": 41,
+  "ROHF": -1271.5930170964962,
+  "_scf": {
+    "stable": true,
+    "guess": "minao",
+    "tried": {
+      "minao": {
+        "energy": -1271.5930170964962,
+        "converged": true,
+        "stable": true
+      },
+      "atom": {
+        "energy": -1271.5930170965362,
+        "converged": true,
+        "stable": true
+      },
+      "huckel": {
+        "energy": -1271.5930170965253,
+        "converged": true,
+        "stable": true
+      }
+    },
+    "populations": {
+      "4s": {
+        "alpha": 0.379,
+        "beta": 0.379,
+        "total": 0.759,
+        "spin": 0.0
+      },
+      "3d_sigma": {
+        "alpha": 0.933,
+        "beta": 0.933,
+        "total": 1.866,
+        "spin": 0.0
+      },
+      "3d_pi": {
+        "alpha": 1.998,
+        "beta": 0.0,
+        "total": 1.998,
+        "spin": 1.997
+      },
+      "3d_delta": {
+        "alpha": 1.997,
+        "beta": 0.997,
+        "total": 2.995,
+        "spin": 1.0
+      },
+      "4p": {
+        "alpha": 0.013,
+        "beta": 0.011,
+        "total": 0.023,
+        "spin": 0.002
+      },
+      "H_1s": {
+        "alpha": 0.662,
+        "beta": 0.662,
+        "total": 1.325,
+        "spin": 0.0
+      }
+    }
+  },
+  "CCSD": -1271.8040966538283,
+  "CCSD(T)": -1271.808779782512,
+  "_cc_converged": true,
+  "_cas": {
+    "norb": 13,
+    "nelec": [
+      6,
+      3
+    ],
+    "ncore": 9.0,
+    "qubits": 26,
+    "fci_dim": 490776,
+    "s2": 3.7500000000006013,
+    "hf_weight": 0.8302605770807021,
+    "max_weight": 0.8302605770807021,
+    "ccsd_t_cas": -1271.7191611025403,
+    "ccsd_cas": -1271.7184856341253
+  },
+  "CASCI": -1271.7209372675138,
+  "_sqd_ucj": {
+    "energy": -1271.7198202240613,
+    "dim": 31625,
+    "err_mEh": 1.1170434524956363,
+    "sec": 91.01782822608948
+  },
+  "_skqd": {
+    "energy": -1271.7209117821178,
+    "dim": 234702,
+    "err_mEh": 0.025485396008662065,
+    "sec": 211.63043069839478
+  },
+  "composite[exact]": -1271.8105559474855,
+  "composite[SQD-UCJ]": -1271.809438904033,
+  "composite[SKQD]": -1271.8105304620894,
+  "_ftqc": {
+    "norb": 13,
+    "logical_qubits": 691,
+    "toffoli_gates": 249066240.0,
+    "lambda_norm": 57.13887535004078,
+    "target_error_ha": 0.0016
+  },
+  "DFT:PBE": -1272.7468325184593,
+  "DFT:BP86": -1273.1893045812544,
+  "DFT:TPSS": -1273.021282261073,
+  "DFT:R2SCAN": -1272.951772275973,
+  "DFT:B3LYP": -1273.0157643948269,
+  "DFT:PBE0": -1272.746225754734,
+  "DFT:TPSSH": -1272.993433583182,
+  "DFT:M06L": -1272.9101687095454,
+  "seconds": 1186.9038157463074
+}

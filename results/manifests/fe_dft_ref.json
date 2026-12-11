@@ -1,0 +1,14 @@
+{
+  "campaign": "fe_dft_ref",
+  "description": "M2 periodic PBE references: bcc Fe lattice constant (k 16^3), H2 energy + ZPE",
+  "created": "20261130-094735",
+  "host": "cluster-node",
+  "python": "3.12.11",
+  "git_commit": "7971872e025005f56000864d94c352de573d234d",
+  "git_dirty": false,
+  "tasks": {
+    "a0": "done",
+    "h2": "done"
+  },
+  "after": ""
+}
